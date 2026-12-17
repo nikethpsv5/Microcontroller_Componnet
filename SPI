@@ -1,1 +1,22 @@
+//What is SPI? Basics for beginners
+https://youtu.be/ba0SQwjTQfw
+
+//SPI (Serial Peripheral Interface) protocol and how it is used to transfer digital information
+https://youtu.be/0nVNwozXsIc
+
+MOSI
+MISO
+SCLK
+CS/SS
+Master
+Slave
+Full Duplex
+SPI Modes
+
+Clock Polarity (CPOL)
+Clock Phase (CPHA)
+SPI Mode 0,1,2,3
+Multi-slave communication
+
+practise- https://youtu.be/-E_MWULHUMQ
 
