@@ -12,3 +12,7 @@ No parity
 1 stop bit
 
 Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit)
+
+## Project Image
+
+![STM32 LCD Project](image/psv2.JPG)
