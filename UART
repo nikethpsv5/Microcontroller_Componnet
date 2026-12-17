@@ -5,3 +5,10 @@ https://youtu.be/sTHckUyxwp8
 
 //How Does UART Work? | UART Communication Basics
 https://youtu.be/fOYnkUIA3sU
+
+UART frame structure
+8 data bit
+No parity
+1 stop bit
+
+Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit)
