@@ -16,7 +16,7 @@ using GPIO register-level programming in C.
 
 ## Project Image
 
-![STM32 LCD Project](images/lcd_project.jpg)
+![STM32 LCD Project](image/psv2.JPG)
 
 ## LCD Output
 
