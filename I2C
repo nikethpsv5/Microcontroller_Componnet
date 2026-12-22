@@ -1,1 +1,46 @@
 I2C is Serial communication
+I2C -(Inter-Integrated Circuit)
+
+vd link- https://youtu.be/CAvawEcxoPU
+
+sysnchronous master-slave protocol
+  -both master ans slave can send and recive data
+
+Concept	Simple explanation
+SDA	Serial Data line
+SCL	Serial Clock line
+Master	Controls communication
+Slave	Responds to master
+START	Begins communication
+STOP	Ends communication
+ACK	Receiver confirms data
+NACK	Receiver does not acknowledge
+Pull-up resistor	Keeps bus lines HIGH
+7-bit address	Identifies slave device
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
+summary
+I2C is widely used protocal for exchnaging data over short distances(intra-board)
+two wires: serial datat(SDA) and serial clock (SCL)
+A master seizes control of the bus and then reads or writes a frame containing
+a slave address and one or more bytes of data
+-I2C idle state is high (open drain)
+-several bus speeds are supported
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+Interview question: How would you debug an I²C communication failure?
+
+Expected answer:
+1. Verify power supply to master and slave.
+2. Check SDA and SCL connections.
+3. Verify pull-up resistors.
+4. Check slave device address.
+5. Verify I²C clock frequency.
+6. Check START and STOP conditions.
+7. Verify ACK/NACK response.
+8. Capture waveforms using a logic analyzer.
+9. Check I²C peripheral status and error flags.
+10. Check firmware configuration and register settings.
+
+>>>>>>>>>>>>>>>>>>>>>>>>
+
+
