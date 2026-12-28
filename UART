@@ -1,5 +1,22 @@
 UART is Serial communication
 
+what is UART
+-Universal asynchronouse reciver and transmitter
+-Protocol for exchnaging serial data b/w 2 device
+-use Tx /Rx
+-can be simple half duplex or full duplex
+-frames
+
+used
+-serial COM port Rs232
+
+9600-BR
+115200-BR
+-
+dats is typicaly sent LSB first
+parity bit -use error detection
+
+
 //Understanding UART
 https://youtu.be/sTHckUyxwp8
 
@@ -11,6 +28,6 @@ UART frame structure
 No parity
 1 stop bit
 
-Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit) ans 112600-BR
+Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit) 
 
 
