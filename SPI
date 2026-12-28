@@ -8,8 +8,8 @@ https://youtu.be/0nVNwozXsIc
 
 MOSI
 MISO
-SCLK
-CS/SS
+SCLK - synchronous clock
+CS/SS  - chip select
 Master
 Slave
 Full Duplex
