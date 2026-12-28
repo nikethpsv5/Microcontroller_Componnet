@@ -6,10 +6,10 @@ https://youtu.be/ba0SQwjTQfw
 //SPI (Serial Peripheral Interface) protocol and how it is used to transfer digital information
 https://youtu.be/0nVNwozXsIc
 
-MOSI
-MISO
-SCLK - synchronous clock
-CS/SS  - chip select
+MOSI -Master out Slave in - data transfered by master
+MISO - master in slave out - data recived by slave
+SCLK - synchronous clock-provide timing/schronization
+CS/SS  - chip select -chooses comminication target
 Master
 Slave
 Full Duplex
