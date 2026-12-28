@@ -11,6 +11,6 @@ UART frame structure
 No parity
 1 stop bit
 
-Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit)
+Baurd rate 9600 == 104microSeconds (trasmitting signal for each bit) ans 112600-BR
 
 
