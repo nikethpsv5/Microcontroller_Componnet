@@ -1,0 +1,13 @@
+Practical UART Stress Testing Using Your Board
+
+Since you already tested PING, STATUS, and LED_ON using Docklight, try these next:
+
+Test	Action	Expected Result
+Repeated commands	Send PING 100 times	100 PONG responses
+Continuous testing	Send commands repeatedly for 10 minutes	No missing responses
+Large data	Send a long message	Correct handling or error response
+Buffer overflow	Send more than 63 characters	ERROR:COMMAND_TOO_LONG
+Recovery	Send PING after an error	PONG response
+
+program - 
+based on UART Tx-Rx Program we can used
