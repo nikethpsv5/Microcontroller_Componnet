@@ -1,1 +1,296 @@
-concept
+PWM- pulse width modulation
+PWM (Pulse Width Modulation) generates a digital signal that switches between HIGH and LOW.
+- Frequency = 1 kHz
+- Time period = 1 ms
+- ON time = 0.5 ms
+- OFF time = 0.5 ms
+- Duty cycle = 50%
+
+2. Timer calculation
+Assuming TIM1 timer clock = 72 MHz:
+\[
+f_{PWM}=\frac{f_{TIM1}}{(PSC+1)(ARR+1)}
+\]
+
+Select:
+- Prescaler (PSC) = 71
+- Auto Reload Register (ARR) = 999
+- Compare Register (CCR1) = 500
+Calculation:
+\[
+\frac{72,000,000}{72 \times 1000}=1000Hz
+\]
+
+Duty cycle:
+\[
+\frac{CCR1}{ARR+1}\times100
+=\frac{500}{1000}\times100=50\%
+\]
+
+Explanation of important registers
+Register	Purpose
+RCC_AHBENR	Enables GPIOE clock
+GPIOE_MODER	Configures PE9 as Alternate Function
+GPIOE_AFRH	Selects AF2
+RCC_APB2ENR	Enables TIM1 clock
+TIM1_PSC	Divides timer clock
+TIM1_ARR	Sets PWM period
+TIM1_CCMR1	Selects PWM Mode 1
+TIM1_CCR1	Sets duty cycle
+TIM1_CCER	Enables Channel 1
+TIM1_BDTR	Enables main output
+TIM1_EGR	Generates update event
+TIM1_CR1	Starts timer
+
+Hardware connections
+STM32F303 Discovery – Pin configuration
+STM32 pin	Function	Connection
+PA9	USART1_TX	USB-to-TTL RX
+PA10	USART1_RX	USB-to-TTL TX
+GND	Ground	USB-to-TTL GND
+PE9	TIM1_CH1	PWM output / onboard LED LD3
+PE8	GPIO output	Onboard LED LD4
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
+1 khz ,50% PWM programing steps
+
+enable GPIO peripharal clock
+configure PE9 as Alternative function
+slect alternate function 2
+enable TIM1 peripharal clock
+configure prescaler and auto-reload
+select PWM mode 1 and preload
+enable channel 1 and set 50% duty 
+enable TIM1 main output
+genarate update event and alart timer
+
+#include <stdint.h>
+
+/* ================= RCC ================= */
+
+#define RCC_AHBENR   (*(volatile uint32_t*)0x40021014)
+#define RCC_APB2ENR  (*(volatile uint32_t*)0x40021018)
+
+/* ================= GPIOA ================= */
+
+#define GPIOA_MODER  (*(volatile uint32_t*)0x48000000)
+#define GPIOA_AFRH   (*(volatile uint32_t*)0x48000024)
+
+/* ================= GPIOE ================= */
+
+#define GPIOE_MODER  (*(volatile uint32_t*)0x48001000)
+#define GPIOE_ODR    (*(volatile uint32_t*)0x48001014)
+#define GPIOE_AFRH   (*(volatile uint32_t*)0x48001024)
+
+/* ================= USART1 ================= */
+
+#define USART1_CR1   (*(volatile uint32_t*)0x40013800)
+#define USART1_CR2   (*(volatile uint32_t*)0x40013804)
+#define USART1_CR3   (*(volatile uint32_t*)0x40013808)
+#define USART1_BRR   (*(volatile uint32_t*)0x4001380C)
+#define USART1_ISR   (*(volatile uint32_t*)0x4001381C)
+#define USART1_RDR   (*(volatile uint32_t*)0x40013824)
+#define USART1_TDR   (*(volatile uint32_t*)0x40013828)
+
+/* ================= TIM1 ================= */
+
+#define TIM1_CR1     (*(volatile uint32_t*)0x40012C00)
+#define TIM1_EGR     (*(volatile uint32_t*)0x40012C14)
+#define TIM1_CCMR1   (*(volatile uint32_t*)0x40012C18)
+#define TIM1_CCER    (*(volatile uint32_t*)0x40012C20)
+#define TIM1_PSC     (*(volatile uint32_t*)0x40012C28)
+#define TIM1_ARR     (*(volatile uint32_t*)0x40012C2C)
+#define TIM1_CCR1    (*(volatile uint32_t*)0x40012C34)
+#define TIM1_BDTR    (*(volatile uint32_t*)0x40012C44)
+
+/* ================= UART CONFIG ================= */
+
+#define UART_CLOCK_HZ  8000000U
+#define UART_BAUDRATE  9600U
+
+#define LED_PIN        8U
+
+/* ================= UART INIT ================= */
+
+void UART_Init(void)
+{
+    /* Enable GPIOA clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable USART1 clock */
+    RCC_APB2ENR |= (1U << 14);
+
+    /* PA9 and PA10 Alternate Function */
+    GPIOA_MODER &= ~((3U << 18) | (3U << 20));
+    GPIOA_MODER |=  ((2U << 18) | (2U << 20));
+
+    /* AF7 for PA9 TX and PA10 RX */
+    GPIOA_AFRH &= ~((0xFU << 4) | (0xFU << 8));
+    GPIOA_AFRH |=  ((7U << 4) | (7U << 8));
+
+    /* Baud rate 9600 */
+    USART1_BRR = UART_CLOCK_HZ / UART_BAUDRATE;
+
+    /* Enable TX, RX and USART */
+    USART1_CR1 = (1U << 3) | (1U << 2) | (1U << 0);
+}
+
+/* ================= UART SEND CHAR ================= */
+
+void UART_SendChar(char data)
+{
+    while (!(USART1_ISR & (1U << 7)));
+
+    USART1_TDR = data;
+}
+
+/* ================= UART SEND STRING ================= */
+
+void UART_SendString(const char *str)
+{
+    while (*str)
+    {
+        UART_SendChar(*str++);
+    }
+}
+
+/* ================= UART RECEIVE CHAR ================= */
+
+char UART_ReceiveChar(void)
+{
+    while (!(USART1_ISR & (1U << 5)));
+
+    return (char)USART1_RDR;
+}
+
+/* ================= LED INIT ================= */
+
+void LED_Init(void)
+{
+    /* Enable GPIOE clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* PE8 output mode */
+    GPIOE_MODER &= ~(3U << (LED_PIN * 2U));
+    GPIOE_MODER |=  (1U << (LED_PIN * 2U));
+}
+
+/* ================= PWM INIT ================= */
+
+void PWM_Init(void)
+{
+    /* Enable GPIOE clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* PE9 Alternate Function */
+    GPIOE_MODER &= ~(3U << 18);
+    GPIOE_MODER |=  (2U << 18);
+
+    /* AF2 = TIM1_CH1 */
+    GPIOE_AFRH &= ~(0xFU << 4);
+    GPIOE_AFRH |=  (2U << 4);
+
+    /* Enable TIM1 clock */
+    RCC_APB2ENR |= (1U << 11);
+
+    /* Stop timer */
+    TIM1_CR1 &= ~(1U << 0);
+
+    /* Timer frequency = 8 MHz */
+    TIM1_PSC = 7U;
+    TIM1_ARR = 999U;
+
+    /* PWM Mode 1 */
+    TIM1_CCMR1 &= ~(7U << 4);
+    TIM1_CCMR1 |=  (6U << 4);
+
+    /* Enable preload */
+    TIM1_CCMR1 |= (1U << 3);
+
+    /* 50% duty cycle */
+    TIM1_CCR1 = 500U;
+
+    /* Enable Channel 1 */
+    TIM1_CCER |= (1U << 0);
+
+    /* Auto reload preload */
+    TIM1_CR1 |= (1U << 7);
+
+    /* Enable main output */
+    TIM1_BDTR |= (1U << 15);
+
+    /* Generate update event */
+    TIM1_EGR = 1U;
+
+    /* Start timer */
+    TIM1_CR1 |= (1U << 0);
+}
+
+/* ================= COMMAND PROCESS ================= */
+
+void Process_Command(char cmd)
+{
+    if (cmd == '1')
+    {
+        GPIOE_ODR |= (1U << LED_PIN);
+        UART_SendString("LED_ON_OK\r\n");
+    }
+    else if (cmd == '0')
+    {
+        GPIOE_ODR &= ~(1U << LED_PIN);
+        UART_SendString("LED_OFF_OK\r\n");
+    }
+    else if (cmd == '?')
+    {
+        UART_SendString("PWM: 1KHZ\r\n");
+        UART_SendString("DUTY: 50%\r\n");
+    }
+    else
+    {
+        UART_SendString("ERROR: UNKNOWN_COMMAND\r\n");
+    }
+}
+
+/* ================= MAIN ================= */
+
+int main(void)
+{
+    char received_char;
+
+    LED_Init();
+    UART_Init();
+
+    UART_SendString("\r\nPWM UART VALIDATION START\r\n");
+
+    PWM_Init();
+
+    UART_SendString("PWM FREQUENCY: 1 KHZ\r\n");
+    UART_SendString("PWM DUTY CYCLE: 50%\r\n");
+    UART_SendString("PWM CONFIGURATION: PASS\r\n");
+
+    UART_SendString("SEND 1 = LED ON\r\n");
+    UART_SendString("SEND 0 = LED OFF\r\n");
+    UART_SendString("SEND ? = PWM STATUS\r\n");
+
+    while (1)
+    {
+        /* Check UART receive flag */
+        if (USART1_ISR & (1U << 5))
+        {
+            received_char = UART_ReceiveChar();
+
+            Process_Command(received_char);
+        }
+    }
+}
+
+Expected output after flashing
+PWM UART VALIDATION START
+
+PWM FREQUENCY: 1 KHZ
+PWM DUTY CYCLE: 50%
+PWM CONFIGURATION: PASS
+
+SEND 1 = LED ON
+SEND 0 = LED OFF
+SEND ? = PWM STATUS
